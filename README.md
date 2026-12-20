@@ -285,15 +285,18 @@ docs/                          README images (app icon, UIDD logo)
 
 ## Contact
 
-<img src="docs/uidd-logo.png" width="64" height="64" alt="UIDD logo" align="left">
-
-**UIDD — UI Designers and Developers**<br>
-📍 Galewela, Sri Lanka<br>
-🌐 [uiddevelopers.com](https://uiddevelopers.com)<br>
-✉️ uiddevelopersoffice@gmail.com<br>
-📞 / WhatsApp: +94 76 435 3012<br>
-Facebook · Instagram: [@uiddevelopers](https://instagram.com/uiddevelopers)
-
-<br clear="left">
+<table>
+  <tr>
+    <td><img src="docs/uidd-logo.png" width="80" height="80" alt="UIDD logo"></td>
+    <td>
+      <b>UIDD — UI Designers and Developers</b><br>
+      📍 Galewela, Sri Lanka<br>
+      🌐 <a href="https://uiddevelopers.com">uiddevelopers.com</a><br>
+      ✉️ <a href="mailto:uiddevelopersoffice@gmail.com">uiddevelopersoffice@gmail.com</a><br>
+      📞 / WhatsApp: <a href="https://wa.me/94764353012">+94 76 435 3012</a><br>
+      <a href="https://www.facebook.com/profile.php?id=61575013245619">Facebook</a> · <a href="https://instagram.com/uiddevelopers">Instagram @uiddevelopers</a>
+    </td>
+  </tr>
+</table>
 
 © 2026 UIDD. All rights reserved.
