@@ -45,7 +45,7 @@ import java.util.Locale
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
-class CameraActivity : AppCompatActivity() {
+class CameraActivity : BaseActivity() {
     private lateinit var previewView: PreviewView
     private lateinit var overlay: OverlayView
     private lateinit var labelsText: TextView
@@ -65,6 +65,9 @@ class CameraActivity : AppCompatActivity() {
     @Volatile private var sceneLabels: List<String> = emptyList()
     @Volatile private var labelingBusy = false
     @Volatile private var lastFrame: Bitmap? = null
+    private var sensOffset = 0f
+    private var lastCustomTime = 0L
+    @Volatile private var frameCustom: String? = null
     private val tone by lazy { ToneGenerator(AudioManager.STREAM_ALARM, 90) }
 
     private val askCamera = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
@@ -82,6 +85,8 @@ class CameraActivity : AppCompatActivity() {
         analyzeBtn = findViewById(R.id.analyze)
         findViewById<Button>(R.id.flip).setOnClickListener { useFront = !useFront; startCamera() }
         analyzeBtn.setOnClickListener { capture() }
+        intruder.isChecked = Prefs.intruderDefault(this)
+        sensOffset = Prefs.thresholdOffset(this)
 
         orientationListener = object : OrientationEventListener(this) {
             override fun onOrientationChanged(o: Int) {
@@ -139,15 +144,23 @@ class CameraActivity : AppCompatActivity() {
         val upright = if (rot == 0) portrait else Bitmap.createBitmap(portrait, 0, 0, portrait.width, portrait.height, Matrix().apply { postRotate(rot.toFloat()) }, true)
         val inv = Matrix(); m.invert(inv)
 
-        val dets = try { det.detect(upright, conf = 0.28f, maxDet = 25) } catch (e: Throwable) { emptyList() }
+        val dets = try { det.detect(upright, conf = (0.28f + sensOffset).coerceAtLeast(0.15f), maxDet = 25) } catch (e: Throwable) { emptyList() }
+        val custom = !CustomObjects.isEmpty(this)
+        var budget = 4
         val boxes = dets.mapNotNull { d ->
-            if (!Classes.ok(d.label, d.score, 0.3f)) return@mapNotNull null
+            if (!Classes.ok(d.label, d.score, 0.3f, sensOffset)) return@mapNotNull null
+            val m = if (custom && budget-- > 0) try { CustomObjects.matchCrop(this, upright, d.rect) } catch (_: Throwable) { null } else null
+            if (m != null) { val r = RectF(d.rect); if (rot != 0) inv.mapRect(r); return@mapNotNull Box(r, "★ ${m.name}", m.score, false) }
             val r = RectF(d.rect); if (rot != 0) inv.mapRect(r)
             val sus = d.label in Classes.WEAPONS || (intruder.isChecked && (d.label in Classes.PEOPLE || d.label in Classes.BAGS))
             Box(r, d.label, d.score, sus)
         }
 
         val now = SystemClock.uptimeMillis()
+        if (custom && now - lastCustomTime > 1000) {
+            lastCustomTime = now
+            frameCustom = try { CustomObjects.match(Embedder.get(this).embed(CustomObjects.centerCrop(upright, 0.7f)))?.name } catch (_: Throwable) { null }
+        }
         val lab = labeler
         if (lab != null && !labelingBusy && now - lastLabelTime > 1200) {
             lastLabelTime = now; labelingBusy = true
@@ -161,7 +174,7 @@ class CameraActivity : AppCompatActivity() {
         runOnUiThread {
             overlay.setResults(boxes, portrait.width, portrait.height, useFront)
             val objs = boxes.map { it.label }.distinct().joinToString(", ").ifEmpty { "nothing yet" }
-            labelsText.text = "Objects: $objs\nScene: ${sceneLabels.joinToString(", ").ifEmpty { "…" }}"
+            labelsText.text = (frameCustom?.let { "Recognized: ★ $it\n" } ?: "") + "Objects: $objs\nScene: ${sceneLabels.joinToString(", ").ifEmpty { "…" }}"
             if (alerts.isNotEmpty()) { banner.text = "⚠ SUSPICIOUS: ${alerts.joinToString(", ").uppercase(Locale.ROOT)}"; banner.visibility = View.VISIBLE }
             else banner.visibility = View.GONE
         }
@@ -193,9 +206,12 @@ class CameraActivity : AppCompatActivity() {
     }
 
     private fun raiseAlert(bitmap: Bitmap, alerts: List<String>) {
-        try { tone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 600) } catch (_: Exception) {}
-        val vib = getSystemService(VIBRATOR_SERVICE) as? Vibrator
-        if (Build.VERSION.SDK_INT >= 26) vib?.vibrate(VibrationEffect.createOneShot(400, 255)) else @Suppress("DEPRECATION") vib?.vibrate(400)
+        if (Prefs.alarmSound(this)) try { tone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 600) } catch (_: Exception) {}
+        if (Prefs.vibrate(this)) {
+            val vib = getSystemService(VIBRATOR_SERVICE) as? Vibrator
+            if (Build.VERSION.SDK_INT >= 26) vib?.vibrate(VibrationEffect.createOneShot(400, 255)) else @Suppress("DEPRECATION") vib?.vibrate(400)
+        }
+        if (!Prefs.saveAlertPhotos(this)) return
         val name = "UIDDGuard_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) + "_" + alerts.first().replace(" ", "-") + ".jpg"
         try {
             if (Build.VERSION.SDK_INT >= 29) {

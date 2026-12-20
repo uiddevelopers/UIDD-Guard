@@ -22,7 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class ScanActivity : AppCompatActivity() {
+class ScanActivity : BaseActivity() {
     private lateinit var status: TextView
     private lateinit var progress: ProgressBar
     private val adapter = ResultAdapter { showActions(it) }

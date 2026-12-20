@@ -45,7 +45,7 @@ object ReportWriter {
         if (r.alerts.isNotEmpty()) s += "⚠ Alerts" to r.alerts
         if (r.privacy.isNotEmpty()) s += "Privacy warnings" to r.privacy
         s += "Objects (${r.objects.size})" to r.objects.mapIndexed { i, f ->
-            "${i + 1}. ${f.label}: ${pct(f.score)}${if (f.source == "classifier") " (classifier)" else ""}${if (f.suspicious) " ⚠" else ""}"
+            "${i + 1}. ${f.label}: ${pct(f.score)}${if (f.source == "classifier") " (classifier)" else if (f.source.startsWith("taught")) " (${f.source})" else ""}${if (f.suspicious) " ⚠" else ""}"
         }.ifEmpty { listOf("None detected") }
         s += "Scene" to listOf(r.scene.joinToString(", ") { "${it.first} ${pct(it.second)}" }.ifEmpty { "No confident scene labels" })
         if (r.screenIntel.isNotEmpty()) s += r.screenIntel
@@ -127,7 +127,9 @@ object ReportWriter {
 
     /** Saves a report folder (thumbnail, txt, pdf, summary) and returns the PDF. */
     fun saveReport(ctx: Context, kind: String, title: String, time: Long, image: Bitmap?, s: Sections, summary: String): File {
-        val dir = File(ReportActivity.reportsDir(ctx), SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date(time))).apply { mkdirs() }
+        // Anonymous mode: keep the report only in a temporary folder that is wiped, never in Saved Reports.
+        val root = if (Prefs.anonymous(ctx)) File(ctx.cacheDir, "anon") else ReportActivity.reportsDir(ctx)
+        val dir = File(root, SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date(time))).apply { mkdirs() }
         image?.let { b -> FileOutputStream(File(dir, "annotated.jpg")).use { b.compress(Bitmap.CompressFormat.JPEG, 88, it) } }
         File(dir, "report.txt").writeText(toText(title, time, s))
         File(dir, "summary.txt").writeText("$kind|$summary")

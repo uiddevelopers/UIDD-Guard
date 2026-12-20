@@ -1,0 +1,6 @@
+<resources>
+    <string-array name="sens_names"><item>Low (fewer false alarms)</item><item>Normal</item><item>High (detect more, more mistakes)</item></string-array>
+    <string-array name="sens_values"><item>low</item><item>normal</item><item>high</item></string-array>
+    <string-array name="del_names"><item>Never</item><item>After 7 days</item><item>After 30 days</item><item>After 90 days</item></string-array>
+    <string-array name="del_values"><item>0</item><item>7</item><item>30</item><item>90</item></string-array>
+</resources>

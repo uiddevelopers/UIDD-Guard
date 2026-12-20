@@ -2,6 +2,12 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+fun prop(name: String): String? = System.getenv(name) ?: (project.findProperty(name) as String?)
+
+// Version comes from the git tag in CI (e.g. v2.4 → 2.4 / 20400); local builds use the defaults.
+val appVersionName = prop("APP_VERSION_NAME") ?: "2.3"
+val appVersionCode = prop("APP_VERSION_CODE")?.toInt() ?: 20300
+
 android {
     namespace = "com.uidd.guard"
     compileSdk = 34
@@ -9,12 +15,28 @@ android {
         applicationId = "com.uidd.guard"
         minSdk = 24
         targetSdk = 34
-        versionCode = 3
-        versionName = "2.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
         ndk { abiFilters += "arm64-v8a" }
     }
+    signingConfigs {
+        create("release") {
+            val ks = prop("UIDD_KEYSTORE")
+            if (ks != null && file(ks).exists()) {
+                storeFile = file(ks)
+                storePassword = prop("UIDD_KEYSTORE_PASSWORD")
+                keyAlias = prop("UIDD_KEY_ALIAS") ?: "uidd"
+                keyPassword = prop("UIDD_KEY_PASSWORD") ?: prop("UIDD_KEYSTORE_PASSWORD")
+            }
+        }
+    }
     buildTypes {
-        release { isMinifyEnabled = false; signingConfig = signingConfigs.getByName("debug") }
+        release {
+            isMinifyEnabled = false
+            val rel = signingConfigs.getByName("release")
+            // Uses the UIDD release key when provided (CI secrets or local env); otherwise the debug key.
+            signingConfig = if (rel.storeFile != null) rel else signingConfigs.getByName("debug")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -44,4 +66,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
     implementation("androidx.exifinterface:exifinterface:1.3.7")
     implementation("androidx.activity:activity-ktx:1.9.3")
+    implementation("androidx.preference:preference-ktx:1.2.1")
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
 }

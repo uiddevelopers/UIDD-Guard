@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+        <ImageView android:layout_width="110dp" android:layout_height="110dp" android:layout_gravity="center_horizontal"
+            android:src="@drawable/uidd_logo" android:contentDescription="UIDD logo"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal"
+            android:layout_marginTop="10dp" android:text="UIDD" android:textColor="@color/text" android:textSize="28sp" android:textStyle="bold"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal"
+            android:text="UI Designers and Developers" android:textColor="@color/accent" android:textSize="15sp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
+            android:layout_marginTop="8dp" android:textColor="@color/muted"
+            android:text="Software, cloud and digital products built to run your business.\n📍 Galewela, Sri Lanka"/>
+
+        <TextView style="@style/HomeCardTitle" android:layout_marginTop="18dp" android:text="What we do"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:background="@drawable/card_bg" android:padding="14dp" android:textColor="@color/text" android:lineSpacingExtra="4dp"
+            android:text="💻  Software &amp; Web: custom web apps, portals, business software\n📱  Mobile: iOS, Android and cross-platform apps\n🤖  AI &amp; Automation: chatbots, document processing, workflows\n🛡  Cybersecurity: security assessments, hardening, compliance\n☁️  Cloud &amp; Infrastructure: hosting, migration, DevOps\n🌐  Networking &amp; IT: office networks, managed IT, support\n🎨  Design &amp; Creative: brand identity, UI/UX, product design\n📈  Digital Marketing: SEO, content, paid campaigns\n🏢  Business Solutions: ERP, CRM, POS and HR systems"/>
+
+        <TextView style="@style/HomeCardTitle" android:layout_marginTop="18dp" android:text="How we work"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:background="@drawable/card_bg" android:padding="14dp" android:textColor="@color/text" android:lineSpacingExtra="4dp"
+            android:text="• Fixed-scope proposals, and you own the source code\n• One named project manager\n• Demos every two weeks\n• Live project tracking in the client portal\n• Support after launch\n• International payments via PayPal"/>
+
+        <TextView style="@style/HomeCardTitle" android:layout_marginTop="18dp" android:text="Contact us"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp">
+            <Button android:id="@+id/web" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Website" android:layout_marginEnd="6dp"/>
+            <Button android:id="@+id/email" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Email"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+            <Button android:id="@+id/call" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Call" android:layout_marginEnd="6dp"/>
+            <Button android:id="@+id/whatsapp" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="WhatsApp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+            <Button android:id="@+id/facebook" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Facebook" android:layout_marginEnd="6dp"/>
+            <Button android:id="@+id/instagram" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Instagram"/>
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:layout_marginTop="10dp"
+            android:textColor="@color/muted" android:textSize="13sp" android:textIsSelectable="true"
+            android:text="uiddevelopers.com\nuiddevelopersoffice@gmail.com\n+94 76 435 3012\n\nUIDD Guard was designed and developed by UIDD.\n© 2026 UIDD. All rights reserved."/>
+    </LinearLayout>
+</ScrollView>

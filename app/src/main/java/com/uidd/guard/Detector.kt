@@ -28,6 +28,8 @@ class Detector private constructor(ctx: Context) {
     companion object {
         @Volatile private var inst: Detector? = null
         fun get(ctx: Context): Detector = inst ?: synchronized(this) { inst ?: Detector(ctx.applicationContext).also { inst = it } }
+        /** Called after a model update so the next use loads the new file. */
+        fun reset() { synchronized(this) { inst = null } }
 
         fun iou(a: RectF, b: RectF): Float {
             val l = max(a.left, b.left); val t = max(a.top, b.top); val r = min(a.right, b.right); val bt = min(a.bottom, b.bottom)
@@ -43,7 +45,8 @@ class Detector private constructor(ctx: Context) {
     private val size = 640
 
     init {
-        val bytes = ctx.assets.open("detector.onnx").use { it.readBytes() }
+        val updated = java.io.File(ctx.filesDir, "models/detector.onnx")
+        val bytes = if (updated.exists()) updated.readBytes() else ctx.assets.open("detector.onnx").use { it.readBytes() }
         session = try {
             env.createSession(bytes, OrtSession.SessionOptions().apply {
                 setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
@@ -53,7 +56,8 @@ class Detector private constructor(ctx: Context) {
         } catch (e: Exception) {
             env.createSession(bytes, OrtSession.SessionOptions().apply { setIntraOpNumThreads(4) })
         }
-        val arr = JSONArray(ctx.assets.open("labels.json").bufferedReader().readText())
+        val updLabels = java.io.File(ctx.filesDir, "models/labels.json")
+        val arr = JSONArray(if (updated.exists() && updLabels.exists()) updLabels.readText() else ctx.assets.open("labels.json").bufferedReader().readText())
         labels = List(arr.length()) { arr.getString(it).lowercase(Locale.ROOT) }
     }
 
@@ -141,5 +145,5 @@ object Classes {
         PEOPLE.forEach { put(it, 0.42f) }
         WEAPONS.forEach { put(it, 0.38f) }
     }
-    fun ok(label: String, score: Float, base: Float) = score >= (special[label] ?: base)
+    fun ok(label: String, score: Float, base: Float, offset: Float = 0f) = score >= (special[label] ?: base) + offset
 }

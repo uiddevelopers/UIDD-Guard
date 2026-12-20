@@ -1,0 +1,44 @@
+package com.uidd.guard
+
+import android.content.Context
+import android.os.Bundle
+import android.view.WindowManager
+import androidx.appcompat.app.AppCompatActivity
+import androidx.preference.PreferenceManager
+import java.io.File
+
+object Prefs {
+    private fun p(c: Context) = PreferenceManager.getDefaultSharedPreferences(c)
+    fun anonymous(c: Context) = p(c).getBoolean("anonymous", false)
+    fun setAnonymous(c: Context, v: Boolean) = p(c).edit().putBoolean("anonymous", v).apply()
+    fun alarmSound(c: Context) = p(c).getBoolean("alarm_sound", true)
+    fun vibrate(c: Context) = p(c).getBoolean("vibrate", true)
+    fun saveAlertPhotos(c: Context) = p(c).getBoolean("save_alert_photos", true) && !anonymous(c)
+    fun intruderDefault(c: Context) = p(c).getBoolean("intruder_default", false)
+    fun autoDeleteDays(c: Context) = p(c).getString("auto_delete", "0")?.toIntOrNull() ?: 0
+    /** Added to every confidence threshold: low = stricter, high = more detections. */
+    fun thresholdOffset(c: Context) = when (p(c).getString("sensitivity", "normal")) { "low" -> 0.1f; "high" -> -0.08f; else -> 0f }
+
+    fun wipeTemp(c: Context) {
+        c.cacheDir.listFiles()?.forEach { f -> if (f.name.startsWith("analyze_") || f.name.startsWith("lab_input") || f.name == "anon") f.deleteRecursively() }
+    }
+
+    fun autoDelete(c: Context) {
+        val days = autoDeleteDays(c); if (days <= 0) return
+        val cutoff = System.currentTimeMillis() - days * 86_400_000L
+        File(c.filesDir, "reports").listFiles()?.filter { it.lastModified() < cutoff }?.forEach { it.deleteRecursively() }
+    }
+}
+
+/** Every screen: blocks screenshots and hides content in Recents while Anonymous mode is on. */
+open class BaseActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        applySecure()
+    }
+    override fun onResume() { super.onResume(); applySecure() }
+    private fun applySecure() {
+        if (Prefs.anonymous(this)) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
+}

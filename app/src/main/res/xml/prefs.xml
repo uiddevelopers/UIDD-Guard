@@ -1,0 +1,31 @@
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <PreferenceCategory android:title="AI detection">
+        <ListPreference android:key="sensitivity" android:title="Detection sensitivity" android:defaultValue="normal"
+            android:entries="@array/sens_names" android:entryValues="@array/sens_values" android:summary="%s"/>
+        <SwitchPreferenceCompat android:key="intruder_default" android:title="Start camera in Intruder mode"
+            android:summary="Alert on any person or bag as soon as the camera opens" android:defaultValue="false"/>
+    </PreferenceCategory>
+    <PreferenceCategory android:title="Alarms">
+        <SwitchPreferenceCompat android:key="alarm_sound" android:title="Alarm sound" android:defaultValue="true"/>
+        <SwitchPreferenceCompat android:key="vibrate" android:title="Vibrate on alert" android:defaultValue="true"/>
+        <SwitchPreferenceCompat android:key="save_alert_photos" android:title="Save alert photos"
+            android:summary="Saves a photo to Pictures/UIDD Guard when something suspicious is seen" android:defaultValue="true"/>
+    </PreferenceCategory>
+    <PreferenceCategory android:title="Reports">
+        <ListPreference android:key="auto_delete" android:title="Auto-delete old reports" android:defaultValue="0"
+            android:entries="@array/del_names" android:entryValues="@array/del_values" android:summary="%s"/>
+        <Preference android:key="clear_reports" android:title="Delete all reports now"/>
+    </PreferenceCategory>
+    <PreferenceCategory android:title="Automatic updates">
+        <SwitchPreferenceCompat android:key="auto_update" android:title="Update automatically"
+            android:summary="Daily: spyware database, AI model and app version check" android:defaultValue="true"/>
+        <SwitchPreferenceCompat android:key="wifi_only" android:title="Only on Wi-Fi" android:defaultValue="false"/>
+        <EditTextPreference android:key="update_repo" android:title="GitHub repository for updates"
+            android:defaultValue="uiddevelopers/UIDD-Guard" android:summary="%s"/>
+    </PreferenceCategory>
+    <PreferenceCategory android:title="Privacy">
+        <SwitchPreferenceCompat android:key="anonymous" android:title="Anonymous mode"
+            android:summary="Nothing is saved (reports, alert photos), temporary files are wiped and screenshots of this app are blocked" android:defaultValue="false"/>
+        <Preference android:key="clear_cache" android:title="Wipe temporary files now"/>
+    </PreferenceCategory>
+</PreferenceScreen>

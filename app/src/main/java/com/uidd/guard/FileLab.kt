@@ -461,7 +461,10 @@ object FileLab {
                 val t = dur * (2 * i + 1) / (2 * frames)
                 val fr = mr.getFrameAtTime(t * 1000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)?.maxSide(960) ?: continue
                 if (thumb == null) thumb = fr
-                val d = det.detect(fr, 0.3f, maxDet = 20).filter { Classes.ok(it.label, it.score, 0.32f) }
+                val custom = !CustomObjects.isEmpty(ctx)
+                val d = det.detect(fr, 0.3f, maxDet = 20).filter { Classes.ok(it.label, it.score, 0.32f) }.mapIndexed { j, x ->
+                    if (custom && j < 6) CustomObjects.matchCrop(ctx, fr, x.rect)?.let { m -> Det("★ ${m.name}", m.score, x.rect) } ?: x else x
+                }
                 d.map { it.label }.distinct().forEach { totals[it] = (totals[it] ?: 0) + 1 }
                 d.filter { it.label in Classes.WEAPONS }.forEach { alerts += "${it.label} at %d:%02d".format(t / 60000, (t / 1000) % 60) }
                 timeline += "%d:%02d — %s".format(t / 60000, (t / 1000) % 60, d.map { it.label }.distinct().joinToString(", ").ifEmpty { "nothing detected" })

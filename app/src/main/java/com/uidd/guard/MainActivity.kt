@@ -7,19 +7,30 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
+import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.ActionBarDrawerToggle
+import androidx.appcompat.app.AlertDialog
+import androidx.core.view.GravityCompat
+import androidx.drawerlayout.widget.DrawerLayout
 import androidx.exifinterface.media.ExifInterface
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.navigation.NavigationView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : BaseActivity() {
+    private lateinit var drawer: DrawerLayout
+    private lateinit var nav: NavigationView
+
     private val pickImage = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) lifecycleScope.launch {
             val f = withContext(Dispatchers.IO) { try { importImage(this@MainActivity, uri) } catch (_: Exception) { null } }
@@ -32,30 +43,87 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        findViewById<android.view.View>(R.id.cardCamera).setOnClickListener { startActivity(Intent(this, CameraActivity::class.java)) }
-        findViewById<android.view.View>(R.id.cardScan).setOnClickListener { startActivity(Intent(this, ScanActivity::class.java)) }
-        findViewById<android.view.View>(R.id.cardPhoto).setOnClickListener {
-            pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
+        setSupportActionBar(toolbar)
+        drawer = findViewById(R.id.drawer)
+        nav = findViewById(R.id.nav)
+        val toggle = ActionBarDrawerToggle(this, drawer, toolbar, R.string.open, R.string.close)
+        drawer.addDrawerListener(toggle); toggle.syncState()
+        toggle.drawerArrowDrawable.color = getColor(R.color.accent)
+
+        nav.setNavigationItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_home -> {}
+                R.id.nav_teach -> startActivity(Intent(this, TeachActivity::class.java))
+                R.id.nav_updates -> startActivity(Intent(this, UpdatesActivity::class.java))
+                R.id.nav_about -> startActivity(Intent(this, CompanyActivity::class.java))
+                R.id.nav_details -> startActivity(Intent(this, InfoActivity::class.java).putExtra(InfoActivity.EXTRA_PAGE, InfoActivity.PAGE_DETAILS))
+                R.id.nav_system -> startActivity(Intent(this, InfoActivity::class.java).putExtra(InfoActivity.EXTRA_PAGE, InfoActivity.PAGE_SYSTEM))
+                R.id.nav_settings -> startActivity(Intent(this, SettingsActivity::class.java))
+                R.id.nav_anon -> toggleAnonymous()
+            }
+            drawer.closeDrawer(GravityCompat.START)
+            item.itemId == R.id.nav_home
         }
-        findViewById<android.view.View>(R.id.cardHistory).setOnClickListener { startActivity(Intent(this, HistoryActivity::class.java)) }
-        findViewById<android.view.View>(R.id.cardFiles).setOnClickListener { startActivity(Intent(this, FileLabActivity::class.java)) }
-        findViewById<android.view.View>(R.id.footer).setOnClickListener { about() }
-        findViewById<android.view.View>(R.id.byline).setOnClickListener { about() }
-        // Warm up the AI model in the background so the camera opens faster.
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (drawer.isDrawerOpen(GravityCompat.START)) drawer.closeDrawer(GravityCompat.START)
+                else { isEnabled = false; onBackPressedDispatcher.onBackPressed() }
+            }
+        })
+
+        findViewById<View>(R.id.cardCamera).setOnClickListener { startActivity(Intent(this, CameraActivity::class.java)) }
+        findViewById<View>(R.id.cardScan).setOnClickListener { startActivity(Intent(this, ScanActivity::class.java)) }
+        findViewById<View>(R.id.cardPhoto).setOnClickListener { pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+        findViewById<View>(R.id.cardHistory).setOnClickListener { startActivity(Intent(this, HistoryActivity::class.java)) }
+        findViewById<View>(R.id.cardTeach).setOnClickListener { startActivity(Intent(this, TeachActivity::class.java)) }
+        findViewById<View>(R.id.cardFiles).setOnClickListener { startActivity(Intent(this, FileLabActivity::class.java)) }
+        findViewById<View>(R.id.footer).setOnClickListener { startActivity(Intent(this, CompanyActivity::class.java)) }
+        findViewById<View>(R.id.byline).setOnClickListener { startActivity(Intent(this, CompanyActivity::class.java)) }
+
+        lifecycleScope.launch(Dispatchers.IO) {
+            Prefs.autoDelete(this@MainActivity)
+            Updater.schedule(this@MainActivity)
+            if (Prefs.anonymous(this@MainActivity)) Prefs.wipeTemp(this@MainActivity)
+        }
         lifecycleScope.launch(Dispatchers.Default) { try { Detector.get(this@MainActivity) } catch (_: Throwable) {} }
     }
 
-    private fun about() {
-        val v = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (_: Exception) { "" }
-        androidx.appcompat.app.AlertDialog.Builder(this)
-            .setIcon(R.drawable.uidd_logo)
-            .setTitle("UIDD Guard $v")
-            .setMessage("Developed by UIDD — UI Designers and Developers, Galewela, Sri Lanka.\nuiddevelopers.com\n\n" +
-                "All analysis runs on your phone. No photos or files are uploaded.\n\n" +
-                "Built with:\n• YOLOv8 object detector trained on Google Open Images V7 (601 classes), by Ultralytics (AGPL-3.0)\n" +
-                "• Google ML Kit (text, labels, objects, barcodes)\n• Stalkerware indicators by Echap (CC BY 4.0)\n• ONNX Runtime, CameraX")
-            .setPositiveButton("Visit website") { _, _ -> startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://uiddevelopers.com"))) }
-            .setNegativeButton("Close", null).show()
+    override fun onResume() {
+        super.onResume()
+        nav.setCheckedItem(R.id.nav_home)
+        refreshAnonUi()
+        Updater.pending(this)?.let { j ->
+            if (shownUpdate) return@let; shownUpdate = true
+            AlertDialog.Builder(this).setTitle("Update available: ${j.optString("versionName")}")
+                .setMessage(j.optString("notes").ifEmpty { "A new version of UIDD Guard is ready." })
+                .setPositiveButton("Update") { _, _ -> startActivity(Intent(this, UpdatesActivity::class.java)) }
+                .setNegativeButton("Later", null).show()
+        }
+    }
+    private var shownUpdate = false
+
+    private fun refreshAnonUi() {
+        val on = Prefs.anonymous(this)
+        nav.menu.findItem(R.id.nav_anon).title = if (on) "Anonymous mode: ON" else "Anonymous mode: OFF"
+        nav.getHeaderView(0).findViewById<TextView>(R.id.headerAnon).visibility = if (on) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.anonBanner).visibility = if (on) View.VISIBLE else View.GONE
+    }
+
+    private fun toggleAnonymous() {
+        if (Prefs.anonymous(this)) {
+            Prefs.setAnonymous(this, false); refreshAnonUi(); recreate()
+            Toast.makeText(this, "Anonymous mode OFF", Toast.LENGTH_SHORT).show(); return
+        }
+        AlertDialog.Builder(this).setTitle("Turn on Anonymous mode?")
+            .setMessage("While it is on:\n\n• Reports are not saved to Saved Reports (you can still share them right away)\n" +
+                "• Camera alert photos are not saved\n• Temporary files are wiped\n• Screenshots and screen recording of this app are blocked, and it is hidden in Recent apps\n\n" +
+                "Everything already runs on your phone. Nothing is uploaded either way.")
+            .setPositiveButton("Turn on") { _, _ ->
+                Prefs.setAnonymous(this, true); Prefs.wipeTemp(this); refreshAnonUi(); recreate()
+                Toast.makeText(this, "Anonymous mode ON", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Cancel", null).show()
     }
 }
 

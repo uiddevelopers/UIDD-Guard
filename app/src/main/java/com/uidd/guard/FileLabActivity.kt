@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-class FileLabActivity : AppCompatActivity() {
+class FileLabActivity : BaseActivity() {
     private lateinit var status: TextView
     private lateinit var progress: ProgressBar
     private lateinit var thumb: ImageView
@@ -74,7 +74,7 @@ class FileLabActivity : AppCompatActivity() {
             result = res
             adapter.submit(res.findings)
             progress.visibility = View.GONE
-            status.text = "${res.name} · ${res.kind}. Report saved. Tap a result for details."
+            status.text = "${res.name} · ${res.kind}. " + (if (Prefs.anonymous(this@FileLabActivity)) "Anonymous: report not saved." else "Report saved.") + " Tap a result for details."
             res.thumb?.let { thumb.setImageBitmap(it); thumb.visibility = View.VISIBLE }
             actions.visibility = View.VISIBLE
             findViewById<Button>(R.id.ai).visibility = if (res.thumb != null) View.VISIBLE else View.GONE

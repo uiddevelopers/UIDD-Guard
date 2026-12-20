@@ -13,7 +13,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import java.io.File
 
-class HistoryActivity : AppCompatActivity() {
+class HistoryActivity : BaseActivity() {
     private lateinit var list: RecyclerView
     private lateinit var empty: TextView
 
@@ -30,6 +30,7 @@ class HistoryActivity : AppCompatActivity() {
     private fun load() {
         val dirs = ReportActivity.reportsDir(this).listFiles()?.filter { it.isDirectory && pdfOf(it) != null }?.sortedByDescending { it.name } ?: emptyList()
         empty.visibility = if (dirs.isEmpty()) View.VISIBLE else View.GONE
+        if (Prefs.anonymous(this)) empty.text = "Anonymous mode is ON, so new reports are not saved here." 
         list.adapter = Adapter(dirs)
     }
 

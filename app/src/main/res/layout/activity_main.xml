@@ -1,13 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent">
+<androidx.drawerlayout.widget.DrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/drawer" android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+        <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbar"
+            android:layout_width="match_parent" android:layout_height="?attr/actionBarSize"
+            android:background="@color/bg" app:title="UIDD Guard" app:titleTextColor="@color/text"/>
+        <ScrollView android:layout_width="match_parent" android:layout_height="match_parent">
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
     android:orientation="vertical" android:padding="18dp">
+    <TextView android:id="@+id/anonBanner" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp" android:background="@drawable/card_bg" android:padding="12dp" android:visibility="gone"
+        android:textColor="@color/warn" android:text="🕶 Anonymous mode is ON: no reports or alert photos are saved, screenshots of this app are blocked."/>
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:gravity="center_vertical" android:layout_marginBottom="18dp">
         <ImageView android:layout_width="64dp" android:layout_height="64dp"
-            android:src="@drawable/uidd_logo" android:contentDescription="UIDD logo"/>
+            android:src="@drawable/ic_launcher" android:contentDescription="UIDD Guard"/>
         <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
             android:orientation="vertical" android:layout_marginStart="14dp">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
@@ -29,6 +38,10 @@
         <TextView style="@style/HomeCardTitle" android:text="🧪  Files Lab"/>
         <TextView style="@style/HomeCardText" android:text="Analyze documents, PDFs, Office files, photos, videos, APKs and any file. Finds viruses, macros, fake extensions, hidden data, GPS metadata and steganography."/>
     </LinearLayout>
+    <LinearLayout android:id="@+id/cardTeach" style="@style/HomeCard">
+        <TextView style="@style/HomeCardTitle" android:text="★  Teach AI"/>
+        <TextView style="@style/HomeCardText" android:text="Train the AI on your own objects with a few photos, and correct its mistakes. It learns on your phone and recognises them everywhere."/>
+    </LinearLayout>
     <LinearLayout android:id="@+id/cardScan" style="@style/HomeCard">
         <TextView style="@style/HomeCardTitle" android:text="🛡  Malware &amp; Spyware Scanner"/>
         <TextView style="@style/HomeCardText" android:text="Scans installed apps against known spyware families and malware warning signs, scans folders for viruses, and checks phone security."/>
@@ -42,4 +55,10 @@
         android:layout_marginTop="18dp" android:gravity="center" android:textColor="@color/muted" android:textSize="12sp"
         android:text="Developed by UIDD — UI Designers and Developers\nuiddevelopers.com · About &amp; credits"/>
 </LinearLayout>
-</ScrollView>
+        </ScrollView>
+    </LinearLayout>
+    <com.google.android.material.navigation.NavigationView android:id="@+id/nav"
+        android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_gravity="start"
+        android:background="@color/bg" app:itemTextColor="@color/text" app:itemIconTint="@color/accent"
+        app:headerLayout="@layout/nav_header" app:menu="@menu/drawer"/>
+</androidx.drawerlayout.widget.DrawerLayout>

@@ -137,8 +137,19 @@ object Analyzer {
             found += Found(name, top.confidence, r, "classifier", name in Classes.SUSPICIOUS_LABELS)
         }
 
+        // 2b) Your taught objects (Teach AI) override generic names
+        if (!CustomObjects.isEmpty(ctx)) {
+            progress("Checking your taught objects…")
+            for (i in found.indices.take(20)) {
+                val m = try { CustomObjects.matchCrop(ctx, img, found[i].rect) } catch (_: Throwable) { null } ?: continue
+                found[i] = Found("★ ${m.name}", m.score, found[i].rect, "taught (was ${found[i].label})", false)
+            }
+        }
+        val wholeCustom = if (!CustomObjects.isEmpty(ctx)) try { CustomObjects.match(Embedder.get(ctx).embed(img)) } catch (_: Throwable) { null } else null
+
         progress("Understanding the scene…")
-        val scene = labeler.process(inImg).awaitSafe()?.filter { it.confidence >= 0.7f }?.map { it.text to it.confidence }?.take(12) ?: emptyList()
+        val scene = (listOfNotNull(wholeCustom?.let { "★ ${it.name}" to it.score }) +
+            (labeler.process(inImg).awaitSafe()?.filter { it.confidence >= 0.7f }?.map { it.text to it.confidence }?.take(12) ?: emptyList()))
 
         // 3) Text everywhere
         progress("Reading text…")
@@ -186,7 +197,7 @@ object Analyzer {
         val fill = Paint()
         val txt = Paint().apply { color = Color.WHITE; textSize = max(22f, out.width / 45f); isAntiAlias = true; isFakeBoldText = true }
         r.objects.forEachIndexed { i, f ->
-            val col = when { f.suspicious -> Color.parseColor("#EF4444"); f.source == "detector" -> Color.parseColor("#38BDF8"); else -> Color.parseColor("#A78BFA") }
+            val col = when { f.suspicious -> Color.parseColor("#EF4444"); f.source.startsWith("taught") -> Color.parseColor("#FACC15"); f.source == "detector" -> Color.parseColor("#38BDF8"); else -> Color.parseColor("#A78BFA") }
             box.color = col; fill.color = col
             val rr = RectF(f.rect.left * sx, f.rect.top * sx, f.rect.right * sx, f.rect.bottom * sx)
             c.drawRect(rr, box)

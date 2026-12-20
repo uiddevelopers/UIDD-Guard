@@ -82,7 +82,8 @@ object Stalkerware {
         if (loaded) return
         synchronized(this) {
             if (loaded) return
-            ctx.assets.open("stalkerware.tsv").bufferedReader().forEachLine { l ->
+            val updated = File(ctx.filesDir, "stalkerware.tsv")
+            (if (updated.exists()) updated.inputStream() else ctx.assets.open("stalkerware.tsv")).bufferedReader().forEachLine { l ->
                 if (l.startsWith("#")) return@forEachLine
                 val p = l.split('\t'); if (p.size < 3) return@forEachLine
                 if (p[0] == "P") pkgs[p[1]] = p[2] else if (p[0] == "C") certs[p[1].uppercase(Locale.ROOT)] = p[2]
@@ -90,6 +91,7 @@ object Stalkerware {
             loaded = true
         }
     }
+    fun reload(ctx: Context) { synchronized(this) { pkgs.clear(); certs.clear(); loaded = false }; load(ctx) }
     fun byPackage(p: String) = pkgs[p]
     fun byCert(sha1: String) = certs[sha1.uppercase(Locale.ROOT)]
     fun families() = (pkgs.values + certs.values).toSet().size
