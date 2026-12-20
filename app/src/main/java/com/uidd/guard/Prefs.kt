@@ -2,7 +2,10 @@ package com.uidd.guard
 
 import android.content.Context
 import android.os.Bundle
+import android.view.ViewGroup
 import android.view.WindowManager
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.appcompat.app.AppCompatActivity
 import androidx.preference.PreferenceManager
 import java.io.File
@@ -35,6 +38,18 @@ open class BaseActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applySecure()
+    }
+    override fun onPostCreate(savedInstanceState: Bundle?) {
+        super.onPostCreate(savedInstanceState)
+        // Android 15+ draws apps edge-to-edge. Pad the window's root by the system bars, display cutout
+        // and keyboard so the action bar and content never sit under the status/navigation bars.
+        val root = (window.decorView as ViewGroup).getChildAt(0) ?: return
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val b = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime())
+            v.setPadding(b.left, b.top, b.right, b.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
+        ViewCompat.requestApplyInsets(root)
     }
     override fun onResume() { super.onResume(); applySecure() }
     private fun applySecure() {

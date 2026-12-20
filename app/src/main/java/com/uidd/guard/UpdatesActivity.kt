@@ -21,7 +21,13 @@ class UpdatesActivity : BaseActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         info = findViewById(R.id.info); log = findViewById(R.id.log); install = findViewById(R.id.install)
         findViewById<Button>(R.id.check).setOnClickListener { check() }
+        if (!BuildConfig.SELF_UPDATE) findViewById<Button>(R.id.github).text = "Open UIDD Guard on Google Play"
         findViewById<Button>(R.id.github).setOnClickListener {
+            if (!BuildConfig.SELF_UPDATE) {
+                try { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=$packageName"))) }
+                catch (_: Exception) { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=$packageName"))) }
+                return@setOnClickListener
+            }
             startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(Updater.releasesPage(this))))
         }
         install.setOnClickListener {
@@ -47,7 +53,8 @@ class UpdatesActivity : BaseActivity() {
             "Spyware database: ${Stalkerware.families()} families, updated ${ago(Updater.lastDbUpdate(this))}\n" +
             "Last update check: ${ago(Updater.lastCheck(this))}\n" +
             "Automatic updates: ${if (Updater.autoEnabled(this)) "ON (daily${if (Updater.wifiOnly(this)) ", Wi-Fi only" else ""})" else "OFF"}\n" +
-            "Update source: GitHub Releases, ${Updater.repo(this)}"
+            (if (BuildConfig.SELF_UPDATE) "Update source: GitHub Releases, ${Updater.repo(this)}"
+             else "App updates: Google Play\nAI model & database updates: GitHub, ${Updater.repo(this)}")
         if (pend != null) {
             install.visibility = android.view.View.VISIBLE
             log.text = "Version ${pend.optString("versionName")} is available.\n${pend.optString("notes")}"

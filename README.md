@@ -30,9 +30,10 @@
 
 UIDD Guard brings an AI detection camera, photo and screenshot analysis, file forensics and malware/spyware scanning into one app. All analysis runs **on the phone**. Photos, files and results are never uploaded.
 
-- Version: 2.3 (versionCode 20300)
+- Version: 2.4 (versionCode 20400)
 - Package: `com.uidd.guard`
-- Supports: Android 7.0+ (API 24) on arm64 phones (almost every phone made since 2017)
+- Supports: Android 7.0+ (API 24), targets Android 16 (API 36), arm64 phones (almost every phone made since 2017)
+- Two editions: **GitHub** (APK, updates itself from Releases) and **Google Play** (AAB, updated by Play)
 - Developer: UIDD, Galewela, Sri Lanka · [uiddevelopers.com](https://uiddevelopers.com)
 
 ---
@@ -157,9 +158,15 @@ Requirements: JDK 17+, Android SDK (platform 34, build-tools 34), Gradle 8.7+.
 
 ```bash
 echo "sdk.dir=/path/to/android/sdk" > local.properties
-gradle assembleRelease
-# output: app/build/outputs/apk/release/app-release.apk
+
+gradle assembleGithubRelease   # GitHub APK  → app/build/outputs/apk/github/release/app-github-release.apk
+gradle bundlePlayRelease       # Google Play → app/build/outputs/bundle/playRelease/app-play-release.aab
 ```
+
+| Edition | Output | Updates | Differences |
+|---|---|---|---|
+| `github` | APK | Self-updates from GitHub Releases | Has `REQUEST_INSTALL_PACKAGES` |
+| `play` | AAB | Google Play | No APK self-update and no install permission (Play policy). Spyware DB and AI model still update |
 
 Or open the folder in **Android Studio** and press Run.
 
@@ -242,10 +249,11 @@ app/src/main/
 │   ├── CompanyActivity.kt    About UIDD
 │   ├── InfoActivity.kt       Details and About this system
 │   ├── SettingsActivity.kt   settings
-│   └── Prefs.kt              settings, Anonymous mode, BaseActivity
+│   └── Prefs.kt              settings, Anonymous mode, BaseActivity (edge-to-edge insets)
+├── src/play/AndroidManifest.xml  Play edition: removes the install-packages permission
 └── res/                      layouts, icons, menu, preferences
 .github/workflows/release.yml  builds and publishes signed releases on version tags
-docs/                          README images (app icon, UIDD logo)
+docs/                          README images, PRIVACY.md (privacy policy)
 ```
 
 ---
@@ -280,6 +288,12 @@ docs/                          README images (app icon, UIDD logo)
 - **ONNX Runtime** (MIT)
 - **Stalkerware indicators** by Echap, [github.com/AssoEchap/stalkerware-indicators](https://github.com/AssoEchap/stalkerware-indicators) (CC BY 4.0)
 - AndroidX / CameraX / Material Components (Apache 2.0)
+
+---
+
+## Privacy
+
+All analysis runs on the device; nothing is uploaded. Read the full [privacy policy](docs/PRIVACY.md).
 
 ---
 

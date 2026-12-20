@@ -48,7 +48,7 @@ class InfoActivity : BaseActivity() {
         val cache = cacheDir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
         return buildString {
             append(h("Application"))
-            append("Name: UIDD Guard<br>Version: ${pi.versionName}<br>Package: $packageName<br>Developer: UIDD — UI Designers and Developers<br>")
+            append("Name: UIDD Guard<br>Version: ${pi.versionName} (${BuildConfig.STORE} edition)<br>Package: $packageName<br>Developer: UIDD — UI Designers and Developers<br>")
             append(h("AI models"))
             append("Object detector: YOLOv8-s, Open Images V7<br>Object types: $labels<br>Model size: ${size(model)}<br>")
             append("Text reading (OCR), scene labels (400+), extra objects, QR/barcodes: Google ML Kit (on-device)<br>")
@@ -84,6 +84,7 @@ AI can be wrong, so check important results yourself. The scanner finds known sp
 • YOLOv8 by Ultralytics (AGPL-3.0), trained on Google Open Images V7<br>
 • Google ML Kit · ONNX Runtime (MIT) · Android CameraX<br>
 • Stalkerware indicators by Echap (CC BY 4.0)<br>
+<br>Privacy policy: github.com/uiddevelopers/UIDD-Guard/blob/main/docs/PRIVACY.md<br>
 <br>© UIDD — UI Designers and Developers · uiddevelopers.com
 """
 }

@@ -43,7 +43,7 @@ object Updater {
     fun lastDbUpdate(c: Context) = p(c).getLong("db_updated", 0L)
     fun lastCheck(c: Context) = p(c).getLong("last_check", 0L)
     fun modelVersion(c: Context): String = p(c).getString("model_tag", null) ?: "built-in"
-    fun pending(c: Context): JSONObject? = p(c).getString("pending_update", null)?.let { try { JSONObject(it) } catch (_: Exception) { null } }
+    fun pending(c: Context): JSONObject? = if (!BuildConfig.SELF_UPDATE) null else p(c).getString("pending_update", null)?.let { try { JSONObject(it) } catch (_: Exception) { null } }
 
     fun schedule(c: Context) {
         val wm = WorkManager.getInstance(c)
@@ -130,7 +130,11 @@ object Updater {
 
         val currentName = c.packageManager.getPackageInfo(c.packageName, 0).versionName ?: "0"
         val apk = asset { it.endsWith(".apk") }
-        if (apk != null && newer(tag, currentName)) {
+        if (!BuildConfig.SELF_UPDATE) {
+            // Google Play version: Play installs app updates, so never download or offer an APK.
+            p(c).edit().remove("pending_update").apply()
+            msgs += "App updates are installed by Google Play (installed: $currentName)"
+        } else if (apk != null && newer(tag, currentName)) {
             val j = JSONObject().put("versionName", tag.trimStart('v', 'V')).put("notes", rel.optString("body").take(1500))
                 .put("apkUrl", apk.getString("browser_download_url")).put("apkSha256", digest(apk))
             p(c).edit().putString("pending_update", j.toString()).apply()
@@ -162,6 +166,7 @@ object Updater {
 
     /** Downloads the new APK (checksum-verified) and opens Android's installer. */
     fun downloadAndInstall(c: Context, j: JSONObject) {
+        check(BuildConfig.SELF_UPDATE) { "App updates come from Google Play" }
         if (Build.VERSION.SDK_INT >= 26 && !c.packageManager.canRequestPackageInstalls()) {
             c.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${c.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             throw IllegalStateException("Allow 'Install unknown apps' for UIDD Guard, then tap Install again")

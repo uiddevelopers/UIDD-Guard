@@ -27,5 +27,9 @@
         <SwitchPreferenceCompat android:key="anonymous" android:title="Anonymous mode"
             android:summary="Nothing is saved (reports, alert photos), temporary files are wiped and screenshots of this app are blocked" android:defaultValue="false"/>
         <Preference android:key="clear_cache" android:title="Wipe temporary files now"/>
+        <Preference android:key="privacy_policy" android:title="Privacy policy" android:summary="Your data stays on your phone">
+            <intent android:action="android.intent.action.VIEW"
+                android:data="https://github.com/uiddevelopers/UIDD-Guard/blob/main/docs/PRIVACY.md"/>
+        </Preference>
     </PreferenceCategory>
 </PreferenceScreen>

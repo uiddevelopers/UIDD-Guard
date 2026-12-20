@@ -5,16 +5,16 @@ plugins {
 fun prop(name: String): String? = System.getenv(name) ?: (project.findProperty(name) as String?)
 
 // Version comes from the git tag in CI (e.g. v2.4 → 2.4 / 20400); local builds use the defaults.
-val appVersionName = prop("APP_VERSION_NAME") ?: "2.3"
-val appVersionCode = prop("APP_VERSION_CODE")?.toInt() ?: 20300
+val appVersionName = prop("APP_VERSION_NAME") ?: "2.4"
+val appVersionCode = prop("APP_VERSION_CODE")?.toInt() ?: 20400
 
 android {
     namespace = "com.uidd.guard"
-    compileSdk = 34
+    compileSdk = 36
     defaultConfig {
         applicationId = "com.uidd.guard"
         minSdk = 24
-        targetSdk = 34
+        targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersionName
         ndk { abiFilters += "arm64-v8a" }
@@ -38,6 +38,25 @@ android {
             signingConfig = if (rel.storeFile != null) rel else signingConfigs.getByName("debug")
         }
     }
+    buildFeatures { buildConfig = true }
+
+    // Two versions from one codebase:
+    //  github → sideloaded APK that updates itself from GitHub Releases
+    //  play   → Google Play build: no self-update, no install-packages permission (Play policy)
+    flavorDimensions += "store"
+    productFlavors {
+        create("github") {
+            dimension = "store"
+            buildConfigField("boolean", "SELF_UPDATE", "true")
+            buildConfigField("String", "STORE", "\"GitHub\"")
+        }
+        create("play") {
+            dimension = "store"
+            buildConfigField("boolean", "SELF_UPDATE", "false")
+            buildConfigField("String", "STORE", "\"Google Play\"")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

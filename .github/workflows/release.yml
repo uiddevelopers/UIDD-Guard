@@ -66,8 +66,16 @@ jobs:
           APP_VERSION_CODE: ${{ steps.ver.outputs.code }}
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
-          gradle assembleRelease --no-daemon
-          mv app/build/outputs/apk/release/app-release.apk "UIDD-Guard-${GITHUB_REF_NAME}.apk"
+          gradle assembleGithubRelease bundlePlayRelease --no-daemon
+          mv app/build/outputs/apk/github/release/app-github-release.apk "UIDD-Guard-${GITHUB_REF_NAME}.apk"
+          mv app/build/outputs/bundle/playRelease/app-play-release.aab "UIDD-Guard-${GITHUB_REF_NAME}-play.aab"
+
+      - name: Keep the Google Play bundle as a build artifact (upload it to Play Console)
+        if: steps.key.outputs.ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: play-bundle-${{ github.ref_name }}
+          path: UIDD-Guard-${{ github.ref_name }}-play.aab
 
       - name: Publish GitHub Release
         if: steps.key.outputs.ok == 'true'
