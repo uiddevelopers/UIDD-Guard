@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <androidx.camera.view.PreviewView android:id="@+id/preview"
+        android:layout_width="match_parent" android:layout_height="match_parent"/>
+    <com.uidd.guard.OverlayView android:id="@+id/overlay"
+        android:layout_width="match_parent" android:layout_height="match_parent"/>
+    <TextView android:id="@+id/alertBanner" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_gravity="top"
+        android:layout_marginTop="36dp" android:background="#CCEF4444" android:gravity="center"
+        android:padding="10dp" android:textColor="#FFFFFF" android:textStyle="bold"
+        android:visibility="gone"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_gravity="bottom" android:background="#B3000000"
+        android:orientation="vertical" android:padding="14dp">
+        <TextView android:id="@+id/labels" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textColor="#FFFFFF"
+            android:text="Starting camera…" android:maxLines="3"/>
+        <Button android:id="@+id/analyze" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:text="🔍  Analyze &amp; make report"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:gravity="center_vertical">
+            <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/intruder"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:text="Intruder mode" android:textColor="#FFFFFF"/>
+            <Button android:id="@+id/flip" android:layout_width="wrap_content"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_height="wrap_content" android:text="Flip"/>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

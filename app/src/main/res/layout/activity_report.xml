@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="12dp">
+            <ImageView android:id="@+id/image" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:adjustViewBounds="true"
+                android:maxHeight="460dp" android:contentDescription="@null"/>
+            <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:indeterminate="true"/>
+            <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="@color/muted" android:textSize="12sp" android:text="Analysing…"/>
+            <TextView android:id="@+id/body" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="@color/text" android:textIsSelectable="true" android:lineSpacingExtra="2dp"/>
+        </LinearLayout>
+    </ScrollView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="10dp">
+        <Button android:id="@+id/share" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:text="Share PDF" android:layout_marginEnd="6dp"/>
+        <Button android:id="@+id/copy" android:layout_width="0dp" android:layout_weight="1"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_height="wrap_content" android:text="Copy text"/>
+    </LinearLayout>
+</LinearLayout>
