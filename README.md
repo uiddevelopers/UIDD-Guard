@@ -1,6 +1,32 @@
-# UIDD Guard
+<p align="center">
+  <img src="docs/icon.svg" width="128" height="128" alt="UIDD Guard icon">
+</p>
 
-**An all-in-one AI security toolkit for Android, developed by UIDD (UI Designers and Developers).**
+<h1 align="center">UIDD Guard</h1>
+
+<p align="center">
+  <b>An all-in-one AI security toolkit for Android</b><br>
+  AI detection camera · Photo &amp; file forensics · Malware &amp; spyware scanner · Teach AI
+</p>
+
+<p align="center">
+  <a href="https://github.com/uiddevelopers/UIDD-Guard/releases/latest"><img src="https://img.shields.io/github/v/release/uiddevelopers/UIDD-Guard?label=release&color=0EA5E9" alt="Latest release"></a>
+  <a href="https://github.com/uiddevelopers/UIDD-Guard/releases"><img src="https://img.shields.io/github/downloads/uiddevelopers/UIDD-Guard/total?color=19244A" alt="Downloads"></a>
+  <img src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 7.0+">
+  <img src="https://img.shields.io/badge/Kotlin-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin">
+  <img src="https://img.shields.io/badge/AI-on--device-38BDF8" alt="On-device AI">
+</p>
+
+<p align="center">
+  <a href="https://github.com/uiddevelopers/UIDD-Guard/releases/latest"><b>⬇ Download the latest APK</b></a>
+</p>
+
+<p align="center">
+  <img src="docs/uidd-logo.png" width="22" height="22" alt="UIDD logo" align="absmiddle">
+  Developed by <a href="https://uiddevelopers.com"><b>UIDD — UI Designers and Developers</b></a>
+</p>
+
+---
 
 UIDD Guard brings an AI detection camera, photo and screenshot analysis, file forensics and malware/spyware scanning into one app. All analysis runs **on the phone**. Photos, files and results are never uploaded.
 
@@ -219,6 +245,7 @@ app/src/main/
 │   └── Prefs.kt              settings, Anonymous mode, BaseActivity
 └── res/                      layouts, icons, menu, preferences
 .github/workflows/release.yml  builds and publishes signed releases on version tags
+docs/                          README images (app icon, UIDD logo)
 ```
 
 ---
@@ -258,11 +285,15 @@ app/src/main/
 
 ## Contact
 
-**UIDD — UI Designers and Developers**
-📍 Galewela, Sri Lanka
-🌐 [uiddevelopers.com](https://uiddevelopers.com)
-✉️ uiddevelopersoffice@gmail.com
-📞 / WhatsApp: +94 76 435 3012
+<img src="docs/uidd-logo.png" width="64" height="64" alt="UIDD logo" align="left">
+
+**UIDD — UI Designers and Developers**<br>
+📍 Galewela, Sri Lanka<br>
+🌐 [uiddevelopers.com](https://uiddevelopers.com)<br>
+✉️ uiddevelopersoffice@gmail.com<br>
+📞 / WhatsApp: +94 76 435 3012<br>
 Facebook · Instagram: [@uiddevelopers](https://instagram.com/uiddevelopers)
+
+<br clear="left">
 
 © 2026 UIDD. All rights reserved.
