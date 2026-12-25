@@ -5,8 +5,8 @@ plugins {
 fun prop(name: String): String? = System.getenv(name) ?: (project.findProperty(name) as String?)
 
 // Version comes from the git tag in CI (e.g. v2.4 → 2.4 / 20400); local builds use the defaults.
-val appVersionName = prop("APP_VERSION_NAME") ?: "2.4"
-val appVersionCode = prop("APP_VERSION_CODE")?.toInt() ?: 20400
+val appVersionName = prop("APP_VERSION_NAME") ?: "2.5"
+val appVersionCode = prop("APP_VERSION_CODE")?.toInt() ?: 20500
 
 android {
     namespace = "com.uidd.guard"
@@ -49,11 +49,15 @@ android {
             dimension = "store"
             buildConfigField("boolean", "SELF_UPDATE", "true")
             buildConfigField("String", "STORE", "\"GitHub\"")
+            buildConfigField("boolean", "LICENCE_REQUIRED", "true")
         }
         create("play") {
             dimension = "store"
             buildConfigField("boolean", "SELF_UPDATE", "false")
             buildConfigField("String", "STORE", "\"Google Play\"")
+            // Play's Payments policy requires Google Play billing for paid features, so the Play edition
+            // does not ask for the website licence. Set to "true" only after adding Play billing.
+            buildConfigField("boolean", "LICENCE_REQUIRED", "false")
         }
     }
 
@@ -87,4 +91,5 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.preference:preference-ktx:1.2.1")
     implementation("androidx.work:work-runtime-ktx:2.9.1")
+    implementation("androidx.security:security-crypto:1.1.0-alpha06")
 }

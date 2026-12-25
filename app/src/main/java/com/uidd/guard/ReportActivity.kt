@@ -36,6 +36,7 @@ class ReportActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (licenceRedirected) return
         setContentView(R.layout.activity_report)
         title = "Analysis report"
         val image = findViewById<ImageView>(R.id.image)

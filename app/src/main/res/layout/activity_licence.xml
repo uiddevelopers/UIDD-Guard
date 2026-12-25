@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:gravity="center_horizontal" android:padding="24dp">
+
+    <ImageView android:layout_width="96dp" android:layout_height="96dp" android:layout_marginTop="24dp"
+        android:src="@drawable/ic_launcher" android:contentDescription="UIDD Guard"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+        android:text="UIDD Guard" android:textColor="@color/text" android:textSize="26sp" android:textStyle="bold"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="24dp"
+        android:gravity="center" android:text="Enter your licence key to activate the app" android:textColor="@color/muted"/>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="18dp" android:background="@drawable/card_bg">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Licence key" android:textColor="@color/accent" android:textStyle="bold"/>
+        <EditText android:id="@+id/keyInput" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:hint="UIDD-XXXXX-XXXXX-XXXXX-XXXXX" android:textColorHint="@color/muted"
+            android:textColor="@color/text" android:fontFamily="monospace" android:textSize="16sp"
+            android:inputType="textCapCharacters|textNoSuggestions|textVisiblePassword" android:imeOptions="actionDone"
+            android:singleLine="true" android:importantForAutofill="no"/>
+        <TextView android:id="@+id/message" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:textColor="@color/danger" android:visibility="gone"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:gravity="center_vertical">
+            <Button android:id="@+id/activate" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:text="Activate"/>
+            <ProgressBar android:id="@+id/progress" android:layout_width="32dp" android:layout_height="32dp"
+                android:layout_marginStart="12dp" android:visibility="gone"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <Button android:id="@+id/buy" style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"
+        android:text="Buy a licence (LKR 5,000)"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+        android:gravity="center" android:textColor="@color/muted" android:textSize="12sp"
+        android:text="Your key is shown after payment and emailed to you."/>
+    <TextView android:id="@+id/help" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="18dp" android:padding="8dp" android:text="Need help?"
+        android:textColor="@color/accent" android:textStyle="bold"
+        android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+        android:text="Developed by UIDD · uiddevelopers.com" android:textColor="@color/muted" android:textSize="12sp"/>
+</LinearLayout>
+</ScrollView>

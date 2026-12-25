@@ -10,6 +10,7 @@ import java.io.File
 class SettingsActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (licenceRedirected) return
         title = "Settings"
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         if (savedInstanceState == null) supportFragmentManager.beginTransaction().replace(android.R.id.content, Frag()).commit()

@@ -1,4 +1,9 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <PreferenceCategory android:title="Licence">
+        <Preference android:key="licence" android:title="Licence" android:summary="Holder, plan, expiry and key">
+            <intent android:targetPackage="com.uidd.guard" android:targetClass="com.uidd.guard.LicenceInfoActivity"/>
+        </Preference>
+    </PreferenceCategory>
     <PreferenceCategory android:title="AI detection">
         <ListPreference android:key="sensitivity" android:title="Detection sensitivity" android:defaultValue="normal"
             android:entries="@array/sens_names" android:entryValues="@array/sens_values" android:summary="%s"/>

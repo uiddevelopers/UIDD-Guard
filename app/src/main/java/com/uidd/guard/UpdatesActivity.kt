@@ -16,6 +16,7 @@ class UpdatesActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (licenceRedirected) return
         setContentView(R.layout.activity_updates)
         title = "Updates"
         supportActionBar?.setDisplayHomeAsUpEnabled(true)

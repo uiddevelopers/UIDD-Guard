@@ -15,6 +15,7 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
     <application
+        android:name=".UIDDGuardApp"
         android:allowBackup="false"
         android:icon="@drawable/ic_launcher"
         android:roundIcon="@drawable/ic_launcher"
@@ -38,6 +39,8 @@
         <activity android:name=".TeachActivity" />
         <activity android:name=".TeachCaptureActivity" android:screenOrientation="portrait" />
         <activity android:name=".UpdatesActivity" />
+        <activity android:name=".LicenceActivity" android:theme="@style/Theme.UIDDGuard.NoBar" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".LicenceInfoActivity" />
         <service android:name="androidx.work.impl.foreground.SystemForegroundService" tools:node="remove" />
         <provider android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files" android:exported="false"

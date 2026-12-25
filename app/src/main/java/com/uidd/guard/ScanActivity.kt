@@ -40,6 +40,7 @@ class ScanActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (licenceRedirected) return
         setContentView(R.layout.activity_scan)
         title = "Malware & Spyware Scanner"
         status = findViewById(R.id.status)

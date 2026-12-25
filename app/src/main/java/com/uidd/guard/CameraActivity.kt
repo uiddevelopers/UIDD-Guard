@@ -76,6 +76,7 @@ class CameraActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (licenceRedirected) return
         setContentView(R.layout.activity_camera)
         previewView = findViewById(R.id.preview)
         overlay = findViewById(R.id.overlay)

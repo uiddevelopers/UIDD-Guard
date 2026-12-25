@@ -19,6 +19,7 @@ class HistoryActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (licenceRedirected) return
         setContentView(R.layout.activity_history)
         title = "Saved reports"
         list = findViewById(R.id.list); empty = findViewById(R.id.empty)

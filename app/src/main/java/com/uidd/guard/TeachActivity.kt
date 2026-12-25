@@ -41,6 +41,7 @@ class TeachActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (licenceRedirected) return
         setContentView(R.layout.activity_teach)
         title = "Teach AI"
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
@@ -111,6 +112,7 @@ class TeachCaptureActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (licenceRedirected) return
         setContentView(R.layout.activity_teach_capture)
         name = intent.getStringExtra("name") ?: return finish()
         title = "Teach: $name"

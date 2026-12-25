@@ -8,6 +8,7 @@ import android.widget.Button
 class CompanyActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (licenceRedirected) return
         setContentView(R.layout.activity_company)
         title = "About UIDD"
         supportActionBar?.setDisplayHomeAsUpEnabled(true)

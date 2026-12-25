@@ -35,12 +35,26 @@ object Prefs {
 
 /** Every screen: blocks screenshots and hides content in Recents while Anonymous mode is on. */
 open class BaseActivity : AppCompatActivity() {
+    /** True when this screen was closed because the app has no valid licence; subclasses return early. */
+    protected var licenceRedirected = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applySecure()
+        licenceGate()
+    }
+
+    /** Every screen except activation asks the same source: is the app licensed? */
+    private fun licenceGate(): Boolean {
+        if (this is LicenceActivity || LicenceManager.isLicensed(this)) return true
+        licenceRedirected = true
+        LicenceActivity.open(this)
+        finish()
+        return false
     }
     override fun onPostCreate(savedInstanceState: Bundle?) {
         super.onPostCreate(savedInstanceState)
+        if (licenceRedirected) return
         // Android 15+ draws apps edge-to-edge. Pad the window's root by the system bars, display cutout
         // and keyboard so the action bar and content never sit under the status/navigation bars.
         val root = (window.decorView as ViewGroup).getChildAt(0) ?: return
@@ -51,7 +65,7 @@ open class BaseActivity : AppCompatActivity() {
         }
         ViewCompat.requestApplyInsets(root)
     }
-    override fun onResume() { super.onResume(); applySecure() }
+    override fun onResume() { super.onResume(); applySecure(); if (!licenceRedirected) licenceGate() }
     private fun applySecure() {
         if (Prefs.anonymous(this)) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
